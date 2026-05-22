@@ -45,13 +45,13 @@ def export_csv_transactions(transactions, bp_id):
             value_date = datetime.strptime(transaction['valutaDate'], "%Y-%m-%d"
                                            ).strftime('%d.%m.%Y')
             amount = f"{transaction['amount']:.2f}".replace('.', ',')
-            order_type = transaction['orderType']
+            order_type = transaction.get('orderType', 'empty order type')
             if '(' in order_type:
                 order_type_str = order_type.split('(')[0][:-1]
             else:
                 order_type_str = order_type
-            purpose = (f"{transaction['type']} - {order_type_str}"
-                       f" - {transaction['Verwendungszweck']}")
+            purpose = (f"{transaction.get('type', 'empty type')} - {order_type_str}"
+                       f" - {transaction.get('Verwendungszweck', 'empty purpose')}")
             f.write(f'{booking_date};{value_date};{amount};{purpose}\n')
 
 

@@ -8,7 +8,7 @@ import requests
 class APIClient:
     """API Client for quirion"""
 
-    def __init__(self, device_id=None):
+    def __init__(self):
         """Initialize API Client"""
         self.base_url = 'https://api.it-aws-prod.quirion.de/legacy/v1'
         self.session = None
@@ -17,7 +17,6 @@ class APIClient:
         self.id_token = None
         self.expires_in = 0
         self.last_refresh = 0
-        self.device_id = device_id if device_id is not None else str(uuid.uuid4())
 
     def rest_call(self, method, path, options=None):
         """Rest call to quirion API
@@ -78,13 +77,15 @@ class APIClient:
         response.raise_for_status()
         return response
 
-    def fetch_token(self, username, password):
+    def fetch_token(self, username, password, device_id=None):
         """Fetch token from quirion API"""
         logging.debug('Fetching token for %s and password with length %s', username, len(password))
+        if device_id is None:
+            device_id = str(uuid.uuid4())
         json_data = {
             'username': username,
             'password': password,
-            'deviceId': self.device_id,
+            'deviceId': device_id,
         }
         headers = {
             'accept': '*/*',

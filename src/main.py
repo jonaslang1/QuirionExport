@@ -33,13 +33,13 @@ def main():
     logging.basicConfig(level=getattr(logging, args.log_level))
     logging.debug('Logging level set to %s', args.log_level)
     # Set up API client
-    client = APIClient(device_id=args.device_id)
+    client = APIClient()
     # get user credentials
     username = input('username:')
     pw = getpass('password:')
     # fetch token
     try:
-        if not client.fetch_token(username, pw):
+        if not client.fetch_token(username, pw, device_id=args.device_id):
             mfa_code = input('MFA code:')
             client.handle_mfa(mfa_code, username)
     except HTTPError as error:

@@ -27,12 +27,16 @@ def test_get_endpoints(client):
 def test_fetch_token_includes_device_id_and_web_origin(client, monkeypatch):
     """Login request includes the device identifier and expected web headers."""
     captured = {}
+    device_id = '12345678-1234-5678-1234-567812345678'
 
     class Response:
+        """Minimal response stub for the login request."""
+
         def raise_for_status(self):
-            pass
+            """Match requests.Response.raise_for_status."""
 
         def json(self):
+            """Return a successful authentication response."""
             return {
                 'AuthenticationResult': {
                     'AccessToken': 'access',
@@ -48,13 +52,13 @@ def test_fetch_token_includes_device_id_and_web_origin(client, monkeypatch):
 
     monkeypatch.setattr(client, 'rest_call', fake_rest_call)
 
-    assert client.fetch_token('user@example.com', 'password')
+    assert client.fetch_token('user@example.com', 'password', device_id=device_id)
     assert captured['method'] == 'POST'
     assert captured['path'] == '/auth/token'
     assert captured['options']['json_data'] == {
         'username': 'user@example.com',
         'password': 'password',
-        'deviceId': client.device_id,
+        'deviceId': device_id,
     }
     assert captured['options']['headers']['origin'] == 'https://banking.quirion.de'
     assert captured['options']['headers']['referer'] == 'https://banking.quirion.de/'
@@ -73,10 +77,3 @@ def test_fetch_token_includes_device_id_and_web_origin(client, monkeypatch):
         'sec-gpc',
         'user-agent',
     }
-
-
-def test_device_id_can_be_configured():
-    """A device ID from the working web request can be reused."""
-    device_id = '12345678-1234-5678-1234-567812345678'
-
-    assert APIClient(device_id=device_id).device_id == device_id

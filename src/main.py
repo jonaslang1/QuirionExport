@@ -27,11 +27,13 @@ def main():
     parser.add_argument('--log-level', default='INFO',
                         choices=['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'],
                         help='Set the logging level')
+    parser.add_argument('--device-id',
+                        help='Device ID to send with the login request')
     args = parser.parse_args()
     logging.basicConfig(level=getattr(logging, args.log_level))
     logging.debug('Logging level set to %s', args.log_level)
     # Set up API client
-    client = APIClient()
+    client = APIClient(device_id=args.device_id)
     # get user credentials
     username = input('username:')
     pw = getpass('password:')

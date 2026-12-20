@@ -41,6 +41,13 @@ The default is `INFO`, but you can set it to either `DEBUG`, `INFO`, `WARNING`, 
 python src/main.py --log-level DEBUG
 ```
 
+#### Device ID
+
+You can specify a device ID for the login request. If omitted, a new ID is generated.
+```bash
+python src/main.py --device-id 4ab8d6ac-4ab0-40c9-966c-0185b71119ca
+```
+
 ## Contribute
 
 1. Clone the repository:

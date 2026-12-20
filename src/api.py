@@ -1,13 +1,14 @@
 """API module for quirion"""
 import time
 import logging
+import uuid
 import requests
 
 
 class APIClient:
     """API Client for quirion"""
 
-    def __init__(self):
+    def __init__(self, device_id=None):
         """Initialize API Client"""
         self.base_url = 'https://api.it-aws-prod.quirion.de/legacy/v1'
         self.session = None
@@ -16,6 +17,7 @@ class APIClient:
         self.id_token = None
         self.expires_in = 0
         self.last_refresh = 0
+        self.device_id = device_id if device_id is not None else str(uuid.uuid4())
 
     def rest_call(self, method, path, options=None):
         """Rest call to quirion API
@@ -82,13 +84,30 @@ class APIClient:
         json_data = {
             'username': username,
             'password': password,
+            'deviceId': self.device_id,
+        }
+        headers = {
+            'accept': '*/*',
+            'content-type': 'application/json; charset=UTF-8',
+            'origin': 'https://banking.quirion.de',
+            'referer': 'https://banking.quirion.de/',
+            'sec-ch-ua': '"Chromium";v="158", "Not.A/Brand";v="24", "Brave";v="158"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-site',
+            'sec-gpc': '1',
+            'user-agent': ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+                           'AppleWebKit/537.36 (KHTML, like Gecko) '
+                           'Chrome/158.0.0.0 Safari/537.36'),
         }
 
         self.last_refresh = time.time()
         response = self.rest_call(
             'POST',
             '/auth/token',
-            options={'json_data': json_data}
+            options={'json_data': json_data, 'headers': headers}
         )
         response.raise_for_status()
         if response.json().get("challengeName") == "SMS_MFA":
